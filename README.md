@@ -1,36 +1,66 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Maps: Itinerary Route Viewer
 
-## Getting Started
+A Next.js page that shows a one-day city itinerary on a map: numbered stops, the best order to visit them, and the travel time between stops.
 
-First, run the development server:
+It uses a sample day in Mumbai (Gateway of India, Kala Ghoda, Marine Drive and more), stored in `data/demoItinerary.tsx`.
+
+## What it does
+
+- Itinerary list: each stop with its planned time.
+- Mapbox map: numbered markers for every stop and a driving route drawn through them. The route comes from the Mapbox Optimization API, which finds a good visiting order between a fixed first and last stop. Click a marker to see its time and the minutes to the next stop.
+- Google Maps route: a second map that asks the Google Directions API for a public transit route between two points, with A and B markers and the trip time in a popup.
+- `GET /api/itinerary`: returns the sample itinerary as JSON.
+
+## Stack
+
+- Next.js 15 (App Router, Turbopack in dev), React 19, TypeScript
+- Mapbox GL JS and the Mapbox Optimization API
+- Google Maps JavaScript API (`@googlemaps/js-api-loader`) with the Directions service
+- Tailwind CSS 4
+
+## Setup and run
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev      # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Create `.env.local` with your own keys:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```
+NEXT_PUBLIC_MAPBOX_TOKEN=
+NEXT_PUBLIC_GOOGLE_MAPS_API_KEY=
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Other scripts: `npm run build`, `npm start`, `npm run lint`.
 
-## Learn More
+## Project structure
 
-To learn more about Next.js, take a look at the following resources:
+```
+app/
+  page.tsx                 renders ItineraryMap
+  api/itinerary/route.tsx  GET: sample itinerary as JSON
+components/
+  ItineraryMap.tsx         page layout: list + Mapbox map + Google route map
+  ItineraryList.tsx        list of stops and times
+  MapView.tsx              loads MapboxMap only in the browser
+  MapboxMap.tsx            markers, optimized route, travel times
+  GoogleRouteMap.tsx       Google transit route between two points
+data/demoItinerary.tsx     sample stops (name, type, lat, lng, time)
+styles/mapbox.css          marker and popup styles
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Why
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+A trip plan is easier to follow when you can see it. I wanted to turn a list of places and times into a map that shows the order to visit them and how long each hop takes.
 
-## Deploy on Vercel
+## What I learned
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- Drawing GeoJSON routes and custom HTML markers with Mapbox GL JS.
+- Using the Mapbox Optimization API to order stops and read travel time per leg.
+- Loading Google Maps on demand and asking the Directions service for transit routes.
+- Loading a map library only in the browser with Next.js `dynamic(..., { ssr: false })`, because it needs `window`.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## License
+
+MIT License with Claude Restriction. See [LICENSE](LICENSE).
